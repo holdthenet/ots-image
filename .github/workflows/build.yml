@@ -1,0 +1,30 @@
+name: build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          ots=$(cut -d= -f3 requirements.txt)
+          image=ghcr.io/${GITHUB_REPOSITORY,,}
+          echo "TAGS=$image:$ots $image:latest" >> "$GITHUB_ENV"
+          docker build -t "$image:$ots" -t "$image:latest" .
+          docker run --rm --entrypoint pip "$image:$ots" show opentakserver | grep -x "Version: $ots"
+      - name: Push
+        if: github.event_name != 'pull_request'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          for t in $TAGS; do docker push "$t"; done
