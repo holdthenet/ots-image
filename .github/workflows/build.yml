@@ -20,7 +20,6 @@ jobs:
         run: |
           ots=$(cut -d= -f3 requirements.txt)
           image=ghcr.io/${GITHUB_REPOSITORY,,}
-          echo "TAGS=$image:$ots $image:latest" >> "$GITHUB_ENV"
           docker build -t "$image:$ots" -t "$image:latest" .
           docker run --rm --entrypoint pip "$image:$ots" show opentakserver | grep -x "Version: $ots"
           docker build -t "$image:postgis-16" postgis
