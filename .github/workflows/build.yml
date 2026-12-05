@@ -23,6 +23,9 @@ jobs:
           echo "TAGS=$image:$ots $image:latest" >> "$GITHUB_ENV"
           docker build -t "$image:$ots" -t "$image:latest" .
           docker run --rm --entrypoint pip "$image:$ots" show opentakserver | grep -x "Version: $ots"
+          docker build -t "$image:postgis-16" postgis
+          docker run --rm --entrypoint sh "$image:postgis-16" -c 'ls /usr/share/postgresql/16/extension/postgis.control'
+          echo "TAGS=$image:$ots $image:latest $image:postgis-16" >> "$GITHUB_ENV"
       - name: Push
         if: github.event_name != 'pull_request'
         run: |
